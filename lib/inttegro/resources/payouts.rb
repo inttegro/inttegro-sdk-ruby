@@ -41,6 +41,20 @@ module Inttegro
         )
       end
 
+      # Set the inclusive GHS payout range in minor currency units.
+      # @param payload [Inttegro::Payout::SetLimitsRequest]
+      # @return [Inttegro::Payout::SettingsMutation]
+      def set_limits(payload)
+        @http.post_resource("/payouts/set_limits", Inttegro::Payout::SettingsMutation, :settings, payload)
+      end
+
+      # Select the balance-transaction aging rule used for payouts.
+      # @param payload [Inttegro::Payout::SetBTAgingSpecRequest]
+      # @return [Inttegro::Payout::SettingsMutation]
+      def set_bt_aging_spec(payload)
+        @http.post_resource("/payouts/set_bt_aging_spec", Inttegro::Payout::SettingsMutation, :settings, payload)
+      end
+
       # Retrieve the current payout settings for your application.
       #
       # Returns payout settings including configured payout destinations, schedule information,

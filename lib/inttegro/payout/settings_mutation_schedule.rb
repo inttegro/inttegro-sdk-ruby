@@ -47,7 +47,7 @@ module Inttegro
     #   @return [String]
     #
     # @!attribute [r] spec
-    #   Public payout schedule specification returned after a settings mutation.
+    #   Canonical ageing tuple returned after a payout-settings mutation.
     #
     #   Required in the API payload. Wire name: `spec`.
     #   @return [Inttegro::Payout::SettingsMutationScheduleSpec]

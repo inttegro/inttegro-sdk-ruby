@@ -40,6 +40,13 @@ module Inttegro
     #   Optional in the API payload; omitted values default to `nil`. Wire name: `detail`.
     #   @return [String, nil]
     #
+    # @!attribute [r] parameters
+    #   Public request parameter paths involved in the failure. Nested objects use dot notation and
+    #   array members include their zero-based index.
+    #
+    #   Optional in the API payload; omitted values default to `nil`. Wire name: `parameters`.
+    #   @return [Array<String>, nil]
+    #
     # @!attribute [r] cause
     #   Stable category describing the reason for failure, such as invalid input, an unmet
     #   precondition, or a state conflict.
@@ -71,6 +78,7 @@ module Inttegro
       const :message, T.nilable(String), default: nil
       const :fix_code, T.nilable(Inttegro::Shared::ErrorFixCode), default: nil
       const :detail, T.nilable(String), default: nil
+      const :parameters, T.nilable(T::Array[String]), default: nil
       const :cause, T.nilable(Inttegro::Shared::ErrorCause), default: nil
       const :type, Inttegro::Shared::ErrorType
       const :code, Inttegro::Shared::ErrorCode

@@ -758,6 +758,10 @@ module Inttegro
         require_keys(body, %w[payment_method_id], path)
       when "/payouts/set_destinations"
         require_keys(body, %w[destinations], path)
+      when "/payouts/set_limits"
+        require_keys(body, %w[limits], path)
+      when "/payouts/set_bt_aging_spec"
+        require_keys(body, %w[bt_aging_spec], path)
       when "/payouts/cancel"
         require_keys(body, %w[payout_id], path)
       end
