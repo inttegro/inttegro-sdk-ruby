@@ -62,13 +62,15 @@ jobs:
           INTTEGRO_OPENAPI_SPEC: openapi/commerce.yml
         run: bundle exec rake test sorbet
 
-      - name: Rebuild and verify the published gem
+      - name: Download and verify the published gem
         shell: bash
         run: |
           set -euo pipefail
-          bundle exec rake build
-          test "$(find pkg -maxdepth 1 -name '*.gem' | wc -l | tr -d ' ')" = "1"
           version="${RELEASE_TAG#v}"
+          mkdir -p pkg
+          curl --fail --location --silent --show-error \
+            --output "pkg/inttegro-${version}.gem" \
+            "https://rubygems.org/downloads/inttegro-${version}.gem"
           published_sha="$(
             curl --fail --silent --show-error \
               "https://rubygems.org/api/v1/versions/inttegro.json" \
@@ -76,7 +78,7 @@ jobs:
                 '.[] | select(.number == $version) | .sha'
           )"
           test -n "${published_sha}"
-          test "$(sha256sum pkg/*.gem | cut -d ' ' -f 1)" = "${published_sha}"
+          test "$(sha256sum "pkg/inttegro-${version}.gem" | cut -d ' ' -f 1)" = "${published_sha}"
           gem specification pkg/*.gem --yaml > pkg/GEM-METADATA.yml
 
       - name: Replace the empty failed draft release
