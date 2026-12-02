@@ -17,7 +17,7 @@ module Inttegro
     # @api public
     #
     # @!attribute [r] aging_spec
-    #   Rules that determine when balance transactions become eligible for payout.
+    #   Canonical ageing tuple returned by payout-settings lookup.
     #
     #   Required in the API payload. Wire name: `aging_spec`.
     #   @return [Inttegro::Payout::SettingsLookupScheduleAgingSpec]

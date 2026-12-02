@@ -690,12 +690,30 @@ module Inttegro
         # Serialized wire value: `payment_transition_conflict`.
         # @return [Inttegro::Shared::ErrorCode]
         PAYMENT_TRANSITION_CONFLICT = new("payment_transition_conflict")
+        # Serialized wire value: `payout_bt_aging_spec_invalid`.
+        # @return [Inttegro::Shared::ErrorCode]
+        PAYOUT_BT_AGING_SPEC_INVALID = new("payout_bt_aging_spec_invalid")
+        # Serialized wire value: `payout_bt_aging_spec_not_authorized`.
+        # @return [Inttegro::Shared::ErrorCode]
+        PAYOUT_BT_AGING_SPEC_NOT_AUTHORIZED = new("payout_bt_aging_spec_not_authorized")
+        # Serialized wire value: `payout_limits_invalid`.
+        # @return [Inttegro::Shared::ErrorCode]
+        PAYOUT_LIMITS_INVALID = new("payout_limits_invalid")
+        # Serialized wire value: `payout_limits_not_authorized`.
+        # @return [Inttegro::Shared::ErrorCode]
+        PAYOUT_LIMITS_NOT_AUTHORIZED = new("payout_limits_not_authorized")
         # Serialized wire value: `payout_not_found`.
         # @return [Inttegro::Shared::ErrorCode]
         PAYOUT_NOT_FOUND = new("payout_not_found")
+        # Serialized wire value: `payout_policy_unavailable`.
+        # @return [Inttegro::Shared::ErrorCode]
+        PAYOUT_POLICY_UNAVAILABLE = new("payout_policy_unavailable")
         # Serialized wire value: `payout_restricted`.
         # @return [Inttegro::Shared::ErrorCode]
         PAYOUT_RESTRICTED = new("payout_restricted")
+        # Serialized wire value: `payout_settings_conflict`.
+        # @return [Inttegro::Shared::ErrorCode]
+        PAYOUT_SETTINGS_CONFLICT = new("payout_settings_conflict")
         # Serialized wire value: `payouts_search_invalid`.
         # @return [Inttegro::Shared::ErrorCode]
         PAYOUTS_SEARCH_INVALID = new("payouts_search_invalid")

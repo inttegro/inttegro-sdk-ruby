@@ -4,7 +4,7 @@
 # Generated from openapi/commerce.yml by bin/generate-openapi-types. Do not edit.
 
 require_relative "base"
-require_relative "amount_limits"
+require_relative "settings_limits_amount"
 
 module Inttegro
   class Payout
@@ -17,12 +17,12 @@ module Inttegro
     # @api public
     #
     # @!attribute [r] amount
-    #   Inclusive payout amount ranges keyed by lowercase ISO currency code.
+    #   Inclusive payout amount ranges for currencies Upper currently supports for payouts.
     #
     #   Required in the API payload. Wire name: `amount`.
-    #   @return [Hash{String => Inttegro::Payout::AmountLimits}]
+    #   @return [Inttegro::Payout::SettingsLimitsAmount]
     class SettingsLimits < T::Struct
-      const :amount, T::Hash[String, Inttegro::Payout::AmountLimits]
+      const :amount, Inttegro::Payout::SettingsLimitsAmount
     end
   end
 end

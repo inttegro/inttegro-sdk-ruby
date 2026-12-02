@@ -736,6 +736,48 @@ class InttegroClientTest < Minitest::Test
     assert_equal "/payouts/cancel", requests.first.fetch(:uri).path
   end
 
+  def test_payout_settings_requests_use_closed_wire_shapes
+    requests = []
+    adapter = make_adapter(requests: requests)
+    client = Inttegro::Client.new(token: "test", base_url: "https://api.inttegro.com", adapter: adapter)
+
+    limits = client.payouts.set_limits(
+      Inttegro::Payout::SetLimitsRequest.new(
+        limits: Inttegro::Payout::SetLimitsRequestLimits.new(
+          amount: Inttegro::Payout::SetLimitsRequestLimitsAmount.new(
+            ghs: Inttegro::Payout::AmountLimitsInput.new(min: 25_000, max: 500_000)
+          )
+        )
+      )
+    )
+    aging = client.payouts.set_bt_aging_spec(
+      Inttegro::Payout::SetBTAgingSpecRequest.new(
+        bt_aging_spec: Inttegro::Payout::BTAgingSpecSelection.new(
+          id: Inttegro::Payout::BTAgingSpecSelectionId::BT_AGING_SPEC_48_HOURLY
+        )
+      )
+    )
+
+    assert_instance_of Inttegro::Payout::SettingsMutation, limits
+    assert_instance_of Inttegro::Payout::SettingsMutation, aging
+    assert_equal "/payouts/set_limits", requests.fetch(0).fetch(:uri).path
+    assert_equal "/payouts/set_bt_aging_spec", requests.fetch(1).fetch(:uri).path
+    limits_body = JSON.parse(requests.fetch(0).fetch(:request).body)
+    aging_body = JSON.parse(requests.fetch(1).fetch(:request).body)
+    assert_match UUID_V7_REGEX, limits_body.dig("request_meta", "idempotency_key")
+    assert_match UUID_V7_REGEX, aging_body.dig("request_meta", "idempotency_key")
+    limits_body.delete("request_meta")
+    aging_body.delete("request_meta")
+    assert_equal(
+      { "limits" => { "amount" => { "ghs" => { "min" => 25_000, "max" => 500_000 } } } },
+      limits_body
+    )
+    assert_equal(
+      { "bt_aging_spec" => { "id" => "bt_aging_spec_48_hourly" } },
+      aging_body
+    )
+  end
+
   def test_refund_cancel_sends_optional_reason
     requests = []
     adapter = make_adapter(requests: requests)

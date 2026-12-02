@@ -41,6 +41,29 @@ module Inttegro
         )
       end
 
+      # Update the inclusive payout amount range for GHS.
+      #
+      # Amounts are integral minor units, so `25_000` represents GHS 250.00. The minimum
+      # must not exceed the maximum, and both values must be permitted by the application's
+      # operating policy.
+      #
+      # @param payload [Inttegro::Payout::SetLimitsRequest] Typed currency-specific limits to apply.
+      # @return [Inttegro::Payout::SettingsMutation] Effective payout settings after the update.
+      def set_limits(payload)
+        @http.post_resource("/payouts/set_limits", Inttegro::Payout::SettingsMutation, :settings, payload)
+      end
+
+      # Select when balance transactions become eligible for future payouts.
+      #
+      # The selected canonical rule must be permitted by the application's operating policy.
+      # Changing it does not rewrite payouts that have already been created.
+      #
+      # @param payload [Inttegro::Payout::SetBTAgingSpecRequest] Canonical aging rule to apply.
+      # @return [Inttegro::Payout::SettingsMutation] Effective payout settings after the update.
+      def set_bt_aging_spec(payload)
+        @http.post_resource("/payouts/set_bt_aging_spec", Inttegro::Payout::SettingsMutation, :settings, payload)
+      end
+
       # Retrieve the current payout settings for your application.
       #
       # Returns payout settings including configured payout destinations, schedule information,

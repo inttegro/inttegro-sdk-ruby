@@ -4,10 +4,14 @@
 # Generated from openapi/commerce.yml by bin/generate-openapi-types. Do not edit.
 
 require_relative "base"
+require_relative "settings_lookup_schedule_aging_spec_abide"
+require_relative "settings_lookup_schedule_aging_spec_label"
+require_relative "settings_lookup_schedule_aging_spec_public_id"
+require_relative "settings_lookup_schedule_aging_spec_t_plus"
 
 module Inttegro
   class Payout
-    # Rules that determine when balance transactions become eligible for payout.
+    # Canonical ageing tuple returned by payout-settings lookup.
     #
     # This generated model is immutable. Construct it with `.new`, or decode a string-keyed API
     # payload with `.from_hash`. `#serialize` produces a string-keyed hash using the original wire
@@ -16,33 +20,33 @@ module Inttegro
     # @api public
     #
     # @!attribute [r] abide
-    #   How strictly the aging period is applied.
+    #   Value of the `abide` field in the Inttegro API payload.
     #
     #   Required in the API payload. Wire name: `abide`.
-    #   @return [String]
+    #   @return [Inttegro::Payout::SettingsLookupScheduleAgingSpecAbide]
     #
     # @!attribute [r] public_id
-    #   Public identifier for the balance transaction aging specification.
+    #   Value of the `public_id` field in the Inttegro API payload.
     #
     #   Required in the API payload. Wire name: `public_id`.
-    #   @return [String]
+    #   @return [Inttegro::Payout::SettingsLookupScheduleAgingSpecPublicId]
     #
     # @!attribute [r] label
-    #   Human-readable aging rule label.
+    #   Value of the `label` field in the Inttegro API payload.
     #
     #   Required in the API payload. Wire name: `label`.
-    #   @return [String]
+    #   @return [Inttegro::Payout::SettingsLookupScheduleAgingSpecLabel]
     #
     # @!attribute [r] t_plus
-    #   Required transaction age.
+    #   Value of the `t_plus` field in the Inttegro API payload.
     #
     #   Required in the API payload. Wire name: `t_plus`.
-    #   @return [String]
+    #   @return [Inttegro::Payout::SettingsLookupScheduleAgingSpecTPlus]
     class SettingsLookupScheduleAgingSpec < T::Struct
-      const :abide, String
-      const :public_id, String
-      const :label, String
-      const :t_plus, String
+      const :abide, Inttegro::Payout::SettingsLookupScheduleAgingSpecAbide
+      const :public_id, Inttegro::Payout::SettingsLookupScheduleAgingSpecPublicId
+      const :label, Inttegro::Payout::SettingsLookupScheduleAgingSpecLabel
+      const :t_plus, Inttegro::Payout::SettingsLookupScheduleAgingSpecTPlus
     end
   end
 end

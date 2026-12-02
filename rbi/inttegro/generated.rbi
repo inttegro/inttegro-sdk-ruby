@@ -433,8 +433,14 @@ module Inttegro
       sig { params(payload: Inttegro::Search::Request).returns(Inttegro::Search::Page) }
       def search(payload); end
 
+      sig { params(payload: Inttegro::Payout::SetBTAgingSpecRequest).returns(Inttegro::Payout::SettingsMutation) }
+      def set_bt_aging_spec(payload); end
+
       sig { params(destinations: Inttegro::Payout::Destinations).returns(Inttegro::Payout::SettingsMutation) }
       def set_destinations(destinations:); end
+
+      sig { params(payload: Inttegro::Payout::SetLimitsRequest).returns(Inttegro::Payout::SettingsMutation) }
+      def set_limits(payload); end
 
       sig { returns(Inttegro::Payout::SettingsLookup) }
       def settings(); end
