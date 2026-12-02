@@ -1,0 +1,136 @@
+name: Recover release
+
+permissions: read-all
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to recover and finalize
+        required: true
+        type: string
+
+concurrency:
+  group: recover-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    if: github.repository == 'inttegro/inttegro-sdk-ruby'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.tag }}
+
+      - name: Check out the OpenAPI contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: inttegro/openapi
+          ref: a09de9698f6dd30fef813bd4e41c60689620c971
+          path: openapi
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@651ff0d62c5c79bed6d53ec518387aae20e72c1a # v1.329.0
+        with:
+          ruby-version: "3.3"
+          bundler: "2.6.6"
+          bundler-cache: true
+
+      - name: Verify the release tag and gem version
+        shell: bash
+        run: |
+          set -euo pipefail
+          gem_version="$(ruby -Ilib -rinttegro/version -e 'print Inttegro::VERSION')"
+          test "${RELEASE_TAG}" = "v${gem_version}"
+          test "$(git rev-list -n 1 "${RELEASE_TAG}")" = "$(git rev-parse HEAD)"
+
+      - name: Run the complete release checks
+        env:
+          INTTEGRO_OPENAPI_SPEC: openapi/commerce.yml
+        run: bundle exec rake test sorbet
+
+      - name: Rebuild and verify the published gem
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle exec rake build
+          test "$(find pkg -maxdepth 1 -name '*.gem' | wc -l | tr -d ' ')" = "1"
+          version="${RELEASE_TAG#v}"
+          published_sha="$(
+            curl --fail --silent --show-error \
+              "https://rubygems.org/api/v1/versions/inttegro.json" \
+              | jq --exit-status --raw-output --arg version "${version}" \
+                '.[] | select(.number == $version) | .sha'
+          )"
+          test -n "${published_sha}"
+          test "$(sha256sum pkg/*.gem | cut -d ' ' -f 1)" = "${published_sha}"
+          gem specification pkg/*.gem --yaml > pkg/GEM-METADATA.yml
+
+      - name: Replace the empty failed draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing="$(
+            gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate \
+              --jq ".[] | select(.tag_name == \"${RELEASE_TAG}\") | [.id, .draft, (.assets | length)] | @tsv"
+          )"
+          if [[ -n "${existing}" ]]; then
+            IFS=$'\t' read -r release_id draft asset_count <<< "${existing}"
+            test "${draft}" = "true"
+            test "${asset_count}" = "0"
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/${release_id}"
+          fi
+          gh release create "${RELEASE_TAG}" \
+            --draft \
+            --generate-notes \
+            --title "Inttegro Ruby SDK ${RELEASE_TAG}" \
+            --verify-tag
+
+      - name: Attest the gem
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: pkg/*.gem
+
+      - name: Record release provenance and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          cp pkg/*.gem pkg/GEM-METADATA.yml artifacts/
+          cp "${{ steps.attest.outputs.bundle-path }}" artifacts/ATTESTATIONS.sigstore
+          {
+            echo "repository=https://github.com/${GITHUB_REPOSITORY}"
+            echo "tag=${RELEASE_TAG}"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "workflow=${GITHUB_WORKFLOW_REF}"
+          } > artifacts/PROVENANCE.txt
+          (
+            cd artifacts
+            sha256sum ./*.gem ./ATTESTATIONS.sigstore ./GEM-METADATA.yml ./PROVENANCE.txt > SHA256SUMS
+          )
+
+      - name: Upload artifacts to the draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${RELEASE_TAG}" artifacts/*
+
+      - name: Finalize the immutable GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "${RELEASE_TAG}" --draft=false
