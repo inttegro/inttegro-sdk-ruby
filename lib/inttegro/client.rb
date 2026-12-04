@@ -20,6 +20,9 @@ require_relative "resources/file_links"
 require_relative "resources/customers"
 require_relative "resources/products"
 require_relative "resources/prices"
+require_relative "resources/coupons"
+require_relative "resources/discounts"
+require_relative "resources/promotions"
 require_relative "resources/purchase_intents"
 require_relative "resources/spec"
 require_relative "resources/balances"
@@ -84,6 +87,15 @@ module Inttegro
 
     sig { returns(Resources::Prices) }
     attr_reader :prices
+
+    sig { returns(Resources::Coupons) }
+    attr_reader :coupons
+
+    sig { returns(Resources::Discounts) }
+    attr_reader :discounts
+
+    sig { returns(Resources::Promotions) }
+    attr_reader :promotions
 
     sig { returns(Resources::PurchaseIntents) }
     attr_reader :purchase_intents
@@ -168,6 +180,9 @@ module Inttegro
       @customers = T.let(Resources::Customers.new(@http), Resources::Customers)
       @products = T.let(Resources::Products.new(@http), Resources::Products)
       @prices = T.let(Resources::Prices.new(@http), Resources::Prices)
+      @coupons = T.let(Resources::Coupons.new(@http), Resources::Coupons)
+      @discounts = T.let(Resources::Discounts.new(@http), Resources::Discounts)
+      @promotions = T.let(Resources::Promotions.new(@http), Resources::Promotions)
       @purchase_intents = T.let(Resources::PurchaseIntents.new(@http), Resources::PurchaseIntents)
       @balances = T.let(Resources::Balances.new(@http), Resources::Balances)
       @apps = T.let(Resources::Apps.new(@http), Resources::Apps)
