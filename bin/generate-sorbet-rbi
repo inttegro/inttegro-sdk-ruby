@@ -18,12 +18,19 @@ RESOURCE_ALIASES = {
 
 RESOURCE_PRIVATE_RETURN_TYPES = {
   ChildrenPolicies: { pagination_payload: "Inttegro::Types::Payload", validate_version!: "void" },
+  Coupons: { idempotency_headers: "Inttegro::Types::Headers", write: "Inttegro::Offer::Coupon" },
+  Discounts: { idempotency_headers: "Inttegro::Types::Headers", write: "Inttegro::Offer::Discount" },
   FileLinks: { headers: "Inttegro::Types::Headers" },
   Keys: { identifier_payload: "Inttegro::Types::Payload" },
   MessageTemplates: { idempotency_headers: "Inttegro::Types::Headers" },
   Orders: { stable_order_request_meta: "Inttegro::Types::Payload" },
   OperatingPolicies: { validate_version!: "void" },
   PaymentMethods: { stable_payment_method_request_meta: "Inttegro::Types::Payload" },
+  Promotions: {
+    action: "Inttegro::Offer::Promotion",
+    idempotency_headers: "Inttegro::Types::Headers",
+    write: "Inttegro::Offer::Promotion"
+  },
   UploadRequests: { headers: "Inttegro::Types::Headers" }
 }.freeze
 
@@ -38,10 +45,12 @@ LEGACY_RETURN_TYPES = {
 DOMAIN_RETURN_TYPES = {
   "/apps/capabilities" => "Inttegro::Application::Capabilities", "/apps/create" => "Inttegro::Application", "/apps/lookup" => "Inttegro::Application", "/apps/update" => "Inttegro::Application",
   "/children_policies/lookup" => "Inttegro::Shared::ChildrenPolicy", "/children_policies/page" => "Inttegro::Shared::ChildrenPolicyVersionsPage",
+  "/coupons/archive" => "Inttegro::Offer::Coupon", "/coupons/create" => "Inttegro::Offer::Coupon", "/coupons/lookup" => "Inttegro::Offer::Coupon", "/coupons/page" => "Inttegro::Offer::CouponPage", "/coupons/update" => "Inttegro::Offer::Coupon",
   "/balance_transactions/lookup" => "Inttegro::BalanceTransaction", "/balance_transactions/page" => "Inttegro::BalanceTransaction::Page", "/balances" => "Inttegro::Balance::Snapshot",
   "/broadcasts/cancel" => "Inttegro::Broadcast::CancelDetail", "/broadcasts/lookup" => "Inttegro::Broadcast::Detail",
   "/chimes/broadcast" => "Inttegro::Broadcast::CreationDetail", "/chimes/lookup" => "Inttegro::Chime", "/chimes/page" => "Inttegro::Chime::Page", "/chimes/schedule" => "Inttegro::Schedule::CreationDetail", "/chimes/send" => "Inttegro::Chime", "/chimes/settings" => "Inttegro::Chime::Settings",
   "/customers/create" => "Inttegro::Customer", "/customers/lookup" => "Inttegro::Customer", "/customers/page" => "Inttegro::Customer::Page", "/customers/search" => "Inttegro::Search::Page", "/customers/update" => "Inttegro::Customer",
+  "/discounts/archive" => "Inttegro::Offer::Discount", "/discounts/create" => "Inttegro::Offer::Discount", "/discounts/lookup" => "Inttegro::Offer::Discount", "/discounts/page" => "Inttegro::Offer::DiscountPage", "/discounts/update" => "Inttegro::Offer::Discount",
   "/file_links/create" => "Inttegro::FileLink::Creation", "/file_links/lookup" => "Inttegro::FileLink", "/file_links/page" => "Inttegro::FileLink::Page", "/file_links/revoke" => "Inttegro::FileLink",
   "/file_references/reconcile" => "Inttegro::FileReference::Reconciliation", "/files/create" => "Inttegro::File", "/files/delete" => "Inttegro::File", "/files/lookup" => "Inttegro::File", "/files/page" => "Inttegro::File::Page",
   "/financial_accounts/connect" => "Inttegro::FinancialAccount", "/financial_accounts/create" => "Inttegro::FinancialAccount", "/financial_accounts/disable_pull" => "Inttegro::FinancialAccount", "/financial_accounts/disable_push" => "Inttegro::FinancialAccount", "/financial_accounts/disconnect" => "Inttegro::FinancialAccount", "/financial_accounts/enable_pull" => "Inttegro::FinancialAccount", "/financial_accounts/enable_push" => "Inttegro::FinancialAccount", "/financial_accounts/lookup" => "Inttegro::FinancialAccount", "/financial_accounts/page" => "Inttegro::FinancialAccount::Page", "/financial_accounts/reconnect" => "Inttegro::FinancialAccount", "/financial_accounts/search" => "Inttegro::Search::Page", "/financial_accounts/update" => "Inttegro::FinancialAccount",
@@ -54,6 +63,7 @@ DOMAIN_RETURN_TYPES = {
   "/payouts/cancel" => "Inttegro::Payout", "/payouts/disable" => "Inttegro::Payout::SettingsMutation", "/payouts/disable_fx" => "Inttegro::Payout::SettingsMutation", "/payouts/enable" => "Inttegro::Payout::SettingsMutation", "/payouts/enable_fx" => "Inttegro::Payout::SettingsMutation", "/payouts/lookup" => "Inttegro::Payout", "/payouts/page" => "Inttegro::Payout::Page", "/payouts/schedule" => "Inttegro::Payout", "/payouts/search" => "Inttegro::Search::Page", "/payouts/set_bt_aging_spec" => "Inttegro::Payout::SettingsMutation", "/payouts/set_destinations" => "Inttegro::Payout::SettingsMutation", "/payouts/set_limits" => "Inttegro::Payout::SettingsMutation", "/payouts/settings" => "Inttegro::Payout::SettingsLookup",
   "/prices/activate" => "Inttegro::Price::CatalogPrice", "/prices/archive" => "Inttegro::Price::CatalogPrice", "/prices/create" => "Inttegro::Price::CatalogPrice", "/prices/deactivate" => "Inttegro::Price::CatalogPrice", "/prices/lookup" => "Inttegro::Price::CatalogPrice", "/prices/page" => "Inttegro::Price::Page", "/prices/update" => "Inttegro::Price::CatalogPrice",
   "/products/add_price" => "Inttegro::Price::CatalogPrice", "/products/archive" => "Inttegro::Product", "/products/create" => "Inttegro::Product", "/products/lookup" => "Inttegro::Product", "/products/page" => "Inttegro::Product::Page", "/products/publish" => "Inttegro::Product", "/products/search" => "Inttegro::Search::Page", "/products/unpublish" => "Inttegro::Product", "/products/update" => "Inttegro::Product::Updated",
+  "/promos/activate" => "Inttegro::Offer::Promotion", "/promos/adjust_schedule" => "Inttegro::Offer::Promotion", "/promos/archive" => "Inttegro::Offer::Promotion", "/promos/create" => "Inttegro::Offer::Promotion", "/promos/deactivate" => "Inttegro::Offer::Promotion", "/promos/lookup" => "Inttegro::Offer::Promotion", "/promos/page" => "Inttegro::Offer::PromotionPage", "/promos/update" => "Inttegro::Offer::Promotion",
   "/purchase_intents/cancel" => "Inttegro::PurchaseIntent", "/purchase_intents/create" => "Inttegro::PurchaseIntent", "/purchase_intents/lookup" => "Inttegro::PurchaseIntent", "/purchase_intents/page" => "Inttegro::PurchaseIntent::Page", "/purchase_intents/update" => "Inttegro::PurchaseIntent",
   "/refunds/cancel" => "Inttegro::Refund", "/refunds/create" => "Inttegro::Refund", "/refunds/lookup" => "Inttegro::Refund", "/refunds/page" => "Inttegro::Refund::Page",
   "/schedules/cancel" => "Inttegro::Schedule::CancelDetail", "/schedules/lookup" => "Inttegro::Schedule::Detail", "/spec/countries" => "Inttegro::Shared::CountrySpecifications",
@@ -142,10 +152,11 @@ def parameter_type(name, kind, path: nil)
     "Inttegro::Payout::Destinations"
   when :version
     "Integer"
-  when :file, :purpose, :url, :upload_url, :disposition,
+  when :file, :path, :purpose, :url, :upload_url, :disposition,
        :order_id, :payment_method_id, :transaction_id, :account_id,
        :chime_id, :customer_id, :file_id, :payout_id, :product_id, :price_id, :schedule_id,
        :broadcast_id, :template_id, :secret_key_id, :key_id, :refund_id,
+       :coupon_id, :discount_id, :promo_id,
        :operating_policy_id, :id,
        :title, :idempotency_key, :save_to, :action
     "String"

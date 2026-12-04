@@ -92,6 +92,34 @@ module Inttegro
       def settings(); end
     end
 
+    class Coupons
+      sig { params(http: Inttegro::HTTPClient).void }
+      def initialize(http); end
+
+      sig { params(coupon_id: String, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Coupon) }
+      def archive(coupon_id:, idempotency_key: nil); end
+
+      sig { params(payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Coupon) }
+      def create(payload, idempotency_key: nil); end
+
+      sig { params(coupon_id: String).returns(Inttegro::Offer::Coupon) }
+      def lookup(coupon_id:); end
+
+      sig { params(payload: Inttegro::Types::RequestBody).returns(Inttegro::Offer::CouponPage) }
+      def page(payload); end
+
+      sig { params(payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Coupon) }
+      def update(payload, idempotency_key: nil); end
+
+      private
+
+      sig { params(key: Inttegro::Types::WireValue).returns(Inttegro::Types::Headers) }
+      def idempotency_headers(key); end
+
+      sig { params(path: String, payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Coupon) }
+      def write(path, payload, idempotency_key); end
+    end
+
     class Customers
       sig { params(http: Inttegro::HTTPClient).void }
       def initialize(http); end
@@ -110,6 +138,34 @@ module Inttegro
 
       sig { params(payload: T.any(Inttegro::Customer::UpdateRequest, Inttegro::Types::Payload)).returns(Inttegro::Customer) }
       def update(payload); end
+    end
+
+    class Discounts
+      sig { params(http: Inttegro::HTTPClient).void }
+      def initialize(http); end
+
+      sig { params(discount_id: String, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Discount) }
+      def archive(discount_id:, idempotency_key: nil); end
+
+      sig { params(payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Discount) }
+      def create(payload, idempotency_key: nil); end
+
+      sig { params(discount_id: String).returns(Inttegro::Offer::Discount) }
+      def lookup(discount_id:); end
+
+      sig { params(payload: Inttegro::Types::RequestBody).returns(Inttegro::Offer::DiscountPage) }
+      def page(payload); end
+
+      sig { params(payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Discount) }
+      def update(payload, idempotency_key: nil); end
+
+      private
+
+      sig { params(key: Inttegro::Types::WireValue).returns(Inttegro::Types::Headers) }
+      def idempotency_headers(key); end
+
+      sig { params(path: String, payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Discount) }
+      def write(path, payload, idempotency_key); end
     end
 
     class FileLinks
@@ -505,6 +561,46 @@ module Inttegro
 
       sig { params(payload: T.any(Inttegro::Product::UpdateRequest, Inttegro::Types::Payload)).returns(Inttegro::Product::Updated) }
       def update(payload); end
+    end
+
+    class Promotions
+      sig { params(http: Inttegro::HTTPClient).void }
+      def initialize(http); end
+
+      sig { params(promo_id: String, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Promotion) }
+      def activate(promo_id:, idempotency_key: nil); end
+
+      sig { params(payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Promotion) }
+      def adjust_schedule(payload, idempotency_key: nil); end
+
+      sig { params(promo_id: String, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Promotion) }
+      def archive(promo_id:, idempotency_key: nil); end
+
+      sig { params(payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Promotion) }
+      def create(payload, idempotency_key: nil); end
+
+      sig { params(promo_id: String, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Promotion) }
+      def deactivate(promo_id:, idempotency_key: nil); end
+
+      sig { params(promo_id: String).returns(Inttegro::Offer::Promotion) }
+      def lookup(promo_id:); end
+
+      sig { params(payload: Inttegro::Types::RequestBody).returns(Inttegro::Offer::PromotionPage) }
+      def page(payload); end
+
+      sig { params(payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Promotion) }
+      def update(payload, idempotency_key: nil); end
+
+      private
+
+      sig { params(path: String, promo_id: String, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Promotion) }
+      def action(path, promo_id, idempotency_key); end
+
+      sig { params(key: Inttegro::Types::WireValue).returns(Inttegro::Types::Headers) }
+      def idempotency_headers(key); end
+
+      sig { params(path: String, payload: Inttegro::Types::RequestBody, idempotency_key: T.nilable(String)).returns(Inttegro::Offer::Promotion) }
+      def write(path, payload, idempotency_key); end
     end
 
     class PurchaseIntents

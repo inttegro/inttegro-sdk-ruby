@@ -2,5 +2,5 @@
 # typed: strict
 
 module Inttegro
-  VERSION = "13.1.0"
+  VERSION = "13.2.0"
 end
