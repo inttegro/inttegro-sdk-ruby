@@ -18,6 +18,7 @@ class OpenAPITypeGenerator
     # OpenAPI-only variants express response validation without creating four
     # competing Ruby representations of the same discriminated payload.
     "BalanceTransactionBase",
+    "PaymentBalanceTransactionAmount",
     "PaymentBalanceTransaction",
     "RefundBalanceTransaction",
     "PayoutDebitBalanceTransaction"
@@ -235,6 +236,27 @@ class OpenAPITypeGenerator
 
       register_named_schema(name, schema, "components.schemas.#{name}")
     end
+    prepare_flattened_balance_transaction_amount!
+  end
+
+  def prepare_flattened_balance_transaction_amount!
+    node = @nodes.fetch("BalanceTransactionAmount")
+    amount = node.schema
+    payment_amount = @component_schemas.fetch("PaymentBalanceTransactionAmount")
+
+    # Ruby intentionally exposes one flattened BalanceTransaction class. Keep
+    # payment-only partitions optional on its amount so payment responses retain
+    # all deployed fields without making them required on refund or payout data.
+    flattened = amount.merge(
+      "properties" => amount.fetch("properties").merge(
+        payment_amount.fetch("properties").slice("available", "pending", "spent")
+      )
+    )
+    @nodes["BalanceTransactionAmount"] = Node.new(
+      name: node.name,
+      schema: flattened,
+      origin: node.origin
+    )
   end
 
   def generate

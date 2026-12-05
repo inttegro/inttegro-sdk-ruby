@@ -504,7 +504,7 @@ class InttegroClientTest < Minitest::Test
           type: "payment",
           payment_id: "py_123",
           order_id: "or_123",
-          amount: { currency: "GHS", value: 2500 },
+          amount: { currency: "GHS", value: 2500, available: 1500, pending: 1000, spent: 0 },
           created_at: "2026-08-31T12:00:00Z"
         }
       }
@@ -517,6 +517,10 @@ class InttegroClientTest < Minitest::Test
     assert payment.valid_source?
     assert payment.valid?
     assert_instance_of Inttegro::BalanceTransaction::Amount, payment.amount
+    assert_equal 1500, payment.amount.available
+    assert_equal 1000, payment.amount.pending
+    assert_equal 0, payment.amount.spent
+    refute_respond_to payment, :payout_configuration
 
     refund = Inttegro.deserialize(
       {
@@ -542,6 +546,27 @@ class InttegroClientTest < Minitest::Test
       created_at: Time.iso8601("2026-08-31T12:01:00Z")
     )
     refute contradictory.valid_source?
+  end
+
+  def test_balance_transaction_page_sends_required_pagination_keys
+    requests = []
+    adapter = make_adapter(
+      requests: requests,
+      body: { page: { number: 1, size: 0, transactions: [] } }
+    )
+    client = Inttegro::Client.new(token: "test", base_url: "https://api.inttegro.com", adapter: adapter)
+
+    client.balance_transactions.page
+    client.balance_transactions.page(page_size: 256)
+    client.balance_transactions.page(page_number: 0)
+    client.balance_transactions.page(page_number: 7, page_size: 64)
+
+    assert_equal [
+      { "page_number" => 1, "page_size" => 20 },
+      { "page_number" => 1, "page_size" => 256 },
+      { "page_number" => 0, "page_size" => 20 },
+      { "page_number" => 7, "page_size" => 64 }
+    ], requests.map { |entry| JSON.parse(entry.fetch(:request).body) }
   end
 
   def test_order_payment_deserializes_embedded_balance_transaction
