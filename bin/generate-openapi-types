@@ -332,6 +332,7 @@ class OpenAPITypeGenerator
   def local_name_for(name, package)
     return name.delete_prefix("Request") if package == "Request"
     return name if name == package
+    return name if package == "Price" && name == "CatalogPriceParams"
     return "PaymentMethod" if package == "Payment" && name == "PaymentMethodSnapshot"
 
     tokens = PACKAGE_DEFINITIONS.fetch(package).fetch(:tokens)

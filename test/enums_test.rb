@@ -14,7 +14,7 @@ class InttegroEnumTypesTest < Minitest::Test
   end
 
   def test_amount_and_price_types_preserve_wire_shapes
-    price = Inttegro::Price::PriceParams.new(currency: Inttegro::Money::Currency::GHS, value: 3005)
+    price = Inttegro::Price::Params.new(currency: Inttegro::Money::Currency::GHS, value: 3005)
     amount = Inttegro::Money::AmountParams.new(currency: Inttegro::Money::Currency::GHS, value: 3005)
     catalog = Inttegro::Price::FixedParams.new(
       type: Inttegro::Price::FixedParamsType::FIXED_AMOUNT,

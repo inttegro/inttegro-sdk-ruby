@@ -5,7 +5,7 @@
 
 require_relative "base"
 require_relative "../custom_data"
-require_relative "../price/price_params"
+require_relative "../price/params"
 require_relative "type"
 
 module Inttegro
@@ -41,7 +41,7 @@ module Inttegro
     #   An inline price supplied in a request.
     #
     #   Required in the API payload. Wire name: `price`.
-    #   @return [Inttegro::Price::PriceParams]
+    #   @return [Inttegro::Price::Params]
     #
     # @!attribute [r] quantity
     #   How many units the customer is purchasing
@@ -70,7 +70,7 @@ module Inttegro
       const :about, T.nilable(String), default: nil
       const :custom_data, T.nilable(Inttegro::CustomData), default: nil
       const :name, String
-      const :price, Inttegro::Price::PriceParams
+      const :price, Inttegro::Price::Params
       const :quantity, Integer
       const :reference, T.nilable(String), default: nil
       const :tax_code, T.nilable(String), default: nil
