@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-09
+
+- **Breaking:** renamed `Price::PriceParams` to `Price::Params`.
+- **Breaking:** aligned balance-transaction models to the public contract, including payment amount partitions.
+
 ## [13.2.0] - 2026-12-04
 
 - Added typed coupon, discount, and promotion resources covering their complete
