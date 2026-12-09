@@ -27,8 +27,26 @@ module Inttegro
       # @param payload [Hash, Inttegro::BalanceTransaction::PageRequest] pagination and filter fields
       # @return [Inttegro::BalanceTransaction::Page] typed page of transactions
       def page(payload = {})
+        raw = payload.is_a?(T::Struct) ? payload.serialize : payload
+        pagination = raw.dup
+        # The API requires both keys. Preserve explicit zero because page zero
+        # requests an empty page.
+        if pagination.key?(:page_number)
+          pagination[:page_number] = 1 if pagination[:page_number].nil?
+        elsif pagination.key?("page_number")
+          pagination["page_number"] = 1 if pagination["page_number"].nil?
+        else
+          pagination[:page_number] = 1
+        end
+        if pagination.key?(:page_size)
+          pagination[:page_size] = 20 if pagination[:page_size].nil?
+        elsif pagination.key?("page_size")
+          pagination["page_size"] = 20 if pagination["page_size"].nil?
+        else
+          pagination[:page_size] = 20
+        end
         @http.post_resource("/balance_transactions/page", Inttegro::BalanceTransaction::Page, :page,
-          payload || {}
+          pagination
         )
       end
     end

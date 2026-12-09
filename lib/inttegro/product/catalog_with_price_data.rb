@@ -4,7 +4,7 @@
 # Generated from openapi/commerce.yml by bin/generate-openapi-types. Do not edit.
 
 require_relative "base"
-require_relative "../price/price_params"
+require_relative "../price/params"
 
 module Inttegro
   class Product
@@ -20,7 +20,7 @@ module Inttegro
     #   An inline price supplied in a request.
     #
     #   Required in the API payload. Wire name: `price`.
-    #   @return [Inttegro::Price::PriceParams]
+    #   @return [Inttegro::Price::Params]
     #
     # @!attribute [r] product_id
     #   Existing catalog product ID to snapshot onto the order line item
@@ -34,7 +34,7 @@ module Inttegro
     #   Required in the API payload. Wire name: `quantity`.
     #   @return [Integer]
     class CatalogWithPriceData < T::Struct
-      const :price, Inttegro::Price::PriceParams
+      const :price, Inttegro::Price::Params
       const :product_id, String
       const :quantity, Integer
     end

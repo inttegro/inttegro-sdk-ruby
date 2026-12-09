@@ -28,7 +28,7 @@ module Inttegro
     #
     #   Required in the API payload. Wire name: `value`.
     #   @return [Integer]
-    class PriceParams < T::Struct
+    class Params < T::Struct
       const :currency, Inttegro::Money::Currency
       const :value, Integer
     end

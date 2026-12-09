@@ -56,7 +56,7 @@ begin
         type: Inttegro::Product::Type::DIGITAL,
         name: "Monthly subscription",
         quantity: 1,
-        price: Inttegro::Price::PriceParams.new(
+        price: Inttegro::Price::Params.new(
           currency: Inttegro::Money::Currency::GHS,
           value: 5000
         )

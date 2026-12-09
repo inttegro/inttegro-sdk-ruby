@@ -7,7 +7,6 @@ require_relative "base"
 require_relative "amount"
 require_relative "available_amount"
 require_relative "payout_allocation"
-require_relative "payout_configuration"
 require_relative "pending_amount"
 require_relative "refund_allocation"
 require_relative "spent_amount"
@@ -91,12 +90,6 @@ module Inttegro
   #   Optional in the API payload; omitted values default to `nil`. Wire name: `payout_id`.
   #   @return [String, nil]
   #
-  # @!attribute [r] payout_configuration
-  #   Value of the `payout_configuration` field in the Inttegro API payload.
-  #
-  #   Optional in the API payload; omitted values default to `nil`. Wire name: `payout_configuration`.
-  #   @return [Inttegro::BalanceTransaction::PayoutConfiguration, nil]
-  #
   # @!attribute [r] pending_amount
   #   Amount temporarily unavailable because a refund or payout is unresolved.
   #
@@ -132,7 +125,6 @@ module Inttegro
     const :paid_at, T.nilable(Time), default: nil
     const :payment_id, T.nilable(String), default: nil
     const :payout_id, T.nilable(String), default: nil
-    const :payout_configuration, T.nilable(Inttegro::BalanceTransaction::PayoutConfiguration), default: nil
     const :pending_amount, T.nilable(Inttegro::BalanceTransaction::PendingAmount), default: nil
     const :spent_amount, T.nilable(Inttegro::BalanceTransaction::SpentAmount), default: nil
     const :type, Inttegro::BalanceTransaction::Type
