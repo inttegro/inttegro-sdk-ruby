@@ -15,7 +15,9 @@ gem "opentelemetry-common", "~> 0.21.0"
 gem "opentelemetry-registry", "~> 0.3.1"
 gem "opentelemetry-semantic_conventions", "~> 1.10.1"
 
-gem "rubocop", "~> 1.91"
+gem "rubocop", "~> 1.92.0"
+gem "rubocop-ast", "< 1.54"
+gem "prism", "~> 1.9.0"
 gem "parallel", "< 2"
 
 gem "simplecov", "~> 0.22", require: false
